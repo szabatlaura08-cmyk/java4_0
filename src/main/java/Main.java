@@ -7,18 +7,29 @@ class Main {
       Service s = new Service();
       Scanner scanner = new Scanner(System.in);
 
-      System.out.print("Podaj imię studenta: ");
-      String name = scanner.nextLine();
+      while (true) {
+        System.out.println("\n1 - Dodaj studenta\n2 - Wypisz studentów\n0 - Wyjdź");
+        int choice = scanner.nextInt();
+        scanner.nextLine();
 
-      System.out.print("Podaj wiek studenta: ");
-      int age = scanner.nextInt();
-
-      s.addStudent(new Student(name, age));
-      System.out.println("Dodano studenta!");
-
+        if (choice == 1) {
+          System.out.print("Podaj imię: ");
+          String name = scanner.nextLine();
+          System.out.print("Podaj wiek: ");
+          int age = scanner.nextInt();
+          scanner.nextLine();
+          s.addStudent(new Student(name, age));
+        } else if (choice == 2) {
+          for (Student current : s.getStudents()) {
+            System.out.println(current.ToString());
+          }
+        } else if (choice == 0) {
+          break;
+        }
+      }
       scanner.close();
     } catch (IOException e) {
-      System.out.println("Błąd zapisu do pliku.");
+      System.out.println("Błąd pliku.");
     }
   }
 }
