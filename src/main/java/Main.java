@@ -38,7 +38,7 @@ class Main {
 
       scanner.close();
     } catch (IOException e) {
-      System.out.println("Błąd operacji na pliku.");
+      System.out.println("Błąd operacji.");
     }
   }
 }
