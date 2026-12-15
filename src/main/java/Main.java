@@ -1,35 +1,77 @@
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 public class Main {
-  public static void main(String[] args) throws IOException {
-    Service service = new Service();
-    Scanner scanner = new Scanner(System.in);
+    private static final String DB_FILE = "db.txt";
 
-    System.out.print("Podaj imię: ");
-    String firstName = scanner.nextLine().trim();
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Path dbPath = Paths.get(DB_FILE);
 
-    System.out.print("Podaj nazwisko: ");
-    String lastName = scanner.nextLine().trim();
+        while (true) {
+            System.out.println("\n--- MENU ---");
+            System.out.println("1. Usuń studenta");
+            System.out.println("0. Wyjście");
+            System.out.print("Wybierz opcję: ");
 
-    System.out.print("Podaj wiek: ");
-    int age = Integer.parseInt(scanner.nextLine().trim());
+            String choice = scanner.nextLine().trim();
 
-    System.out.print("Podaj datę urodzenia: ");
-    String birthDate = scanner.nextLine().trim();
-
-    service.addStudent(new Student(firstName, lastName, age, birthDate));
-
-    System.out.print("Wpisz imię lub imię i nazwisko do wyszukania: ");
-    String query = scanner.nextLine().trim();
-
-    Student found = service.findStudentByName(query);
-    if (found != null) {
-      System.out.println("Znaleziono: " + found);
-    } else {
-      System.out.println("Nie znaleziono studenta.");
+            switch (choice) {
+                case "1":
+                    deleteStudent(scanner, dbPath);
+                    break;
+                case "0":
+                    System.out.println("Zamykanie programu.");
+                    scanner.close();
+                    return;
+                default:
+                    System.out.println("Nieprawidłowa opcja. Spróbuj ponownie.");
+                    break;
+            }
+        }
     }
 
-    scanner.close();
-  }
+    private static void deleteStudent(Scanner scanner, Path dbPath) {
+        System.out.print("Podaj imię i nazwisko studenta do usunięcia: ");
+        String targetStudent = scanner.nextLine().trim().replaceAll("\\s+", " ");
+
+        if (targetStudent.isEmpty()) {
+            System.out.println("Nie podano imienia i nazwiska.");
+            return;
+        }
+
+        try {
+            if (!Files.exists(dbPath)) {
+                Files.createFile(dbPath);
+            }
+
+            List<String> lines = Files.readAllLines(dbPath, StandardCharsets.UTF_8);
+            List<String> remainingLines = new ArrayList<>();
+            boolean removed = false;
+
+            for (String line : lines) {
+                String normalizedLine = line.trim().replaceAll("\\s+", " ");
+                if (!removed && normalizedLine.equalsIgnoreCase(targetStudent)) {
+                    removed = true;
+                } else {
+                    remainingLines.add(line);
+                }
+            }
+
+            if (removed) {
+                Files.write(dbPath, remainingLines, StandardCharsets.UTF_8);
+                System.out.println("Usunięto studenta: " + targetStudent + " i zapisano plik " + DB_FILE + ".");
+            } else {
+                System.out.println("Nie znaleziono wpisu dla: " + targetStudent + ".");
+            }
+        } catch (IOException e) {
+            System.out.println("Błąd podczas obsługi pliku " + DB_FILE + ": " + e.getMessage());
+        }
+    }
 }
